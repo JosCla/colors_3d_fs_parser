@@ -103,11 +103,11 @@ class ColorsImageLayer:
 class ColorsImage:
     def __init__(self, image_arr):
         # parse out files
+        self.image_arr = image_arr
         self.image_thumbnail = None
         self.image_reference = None
         self.image_layers = []
         for (e, f) in image_arr:
-            print(f + ': ' + e.name)
             if e.name == 'thumbnail.raw':
                 self.image_thumbnail = ColorsImageLayer(f, e.name)
             elif e.name == 'reference.raw':
@@ -135,6 +135,23 @@ class ColorsImage:
                 curr_layer_type = l.get_layer_type()
                 if layer_type != curr_layer_type:
                     raise Exception("Not all layer types match!")
+
+    def print_image_info(self):
+        # print file info
+        for (e, f) in self.image_arr:
+            print(f + ': ' + e.name)
+
+        # print image type
+        if len(self.image_layers) > 0:
+            f, l = self.image_layers[0]
+            l_type = l.get_layer_type()
+            print('Image type: ' + l_type)
+
+        # print presence of other files
+        if self.image_thumbnail is not None:
+            print('Thumbnail present')
+        if self.image_reference is not None:
+            print('Reference present')
 
     def render_image_to_bytes(self, layers_arr):
         # build canvas
@@ -273,6 +290,13 @@ elif sys.argv[2] == 'all':
         img.render_thumbnail(str(n) + "_tn.ppm")
         img.render_reference(str(n) + "_ref.ppm")
         img.render_layers(str(n) + "_layers.ppm")
+elif sys.argv[2] == 'info':
+    # get info for specific image
+    if len(sys.argv) < 4:
+        raise Exception('When using info, provide an image number as another argument')
+    image_num = int(sys.argv[3])
+    img = ColorsImage(fs.get_image_arr_by_number(image_num))
+    img.print_image_info()
 else:
     # take argument 2 as a number, and render that specific drawing
     image_num = int(sys.argv[2])
