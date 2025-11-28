@@ -27,25 +27,35 @@ class ColorsImageLayer:
         try:
             if file_name == "thumbnail.raw":
                 f.read(0x4000)
+                self.header = f.read(0x10)
             elif file_name == "reference.raw":
                 f.read(0x4000)
+                self.header = f.read(0x10)
             else:
-                f.read(0xa000)
-            self.header = f.read(16)
+                f.read(0x8000)
+                self.header = f.read(0x10)
+                if self.header[0:4] != " WAR".encode("utf-8"):
+                    f.read(0x2000 - 0x10)
+                    self.header = f.read(0x10)
+
+            if self.header[0:4] != " WAR".encode("utf-8"):
+                raise Exception('Failed to find WAR header on image ' + file_name + '!')
+            self.parse_header(self.header)
             self.body = f.read()
         finally:
             f.close()
 
+    # parse out the header string's information
+    def parse_header(self, header):
+        self.width = int(header[5]) * 256 + int(header[4])
+        self.height = int(header[9]) * 256 + int(header[8])
+        self.bpp = int(header[12])
+
     # convert this layer to pixels
     def to_pixels(self):
         bpp = self.bytes_per_pixel()
-        layer_type = self.get_layer_type()
 
-        prefix = []
-        if layer_type == 'landscape':
-            prefix = [[0, 0, 0, 0]] * 8
-
-        return prefix + [
+        return [
             list(map(int, self.body[i:i+bpp]))
             for i in range(0, len(self.body), bpp)
         ]
@@ -55,50 +65,32 @@ class ColorsImageLayer:
         layer_pixels = self.to_pixels()
         return [apply_pixel(c, l) for (c, l) in zip(canvas, layer_pixels)]
 
-    # find the "type" of this layer, defining size and orientation
+    # find the "type" of this layer
     def get_layer_type(self):
-        byte_size = len(self.body)
-        if byte_size == 1748992:
+        dims = self.get_layer_size()
+        if dims == (854, 512):
             return 'widescreen'
-        elif byte_size == 13416:
+        elif dims == (86, 50):
             return 'widescreen_tn'
-        elif byte_size == 1384448:
+        elif dims == (680, 512):
             return 'landscape'
-        elif byte_size == 16512:
+        elif dims == (86, 64):
             return 'landscape_tn'
-        elif byte_size == 471552:
+        elif dims == (512, 680):
+            return 'portrait'
+        elif dims == (48, 64):
+            return 'portrait_tn'
+        elif dims == (512, 307):
             return 'reference'
         return None # unknown
 
     # get number of bytes per pixel in the image
     def bytes_per_pixel(self):
-        layer_type = self.get_layer_type()
-        if layer_type == 'widescreen':
-            return 4
-        elif layer_type == 'widescreen_tn':
-            return 3
-        elif layer_type == 'landscape':
-            return 4
-        elif layer_type == 'landscape_tn':
-            return 3
-        elif layer_type == 'reference':
-            return 3
-        return 4
+        return self.bpp
 
     # get the width and height of the image in pixels
     def get_layer_size(self):
-        layer_type = self.get_layer_type()
-        if layer_type == 'widescreen':
-            return (854, 512)
-        elif layer_type == 'widescreen_tn':
-            return (86, 50)
-        elif layer_type == 'landscape':
-            return (680, 509)
-        elif layer_type == 'landscape_tn':
-            return (86, 64)
-        elif layer_type == 'reference':
-            return (512, 307)
-        return (0, 0)
+        return (self.width, self.height)
 
 class ColorsImage:
     def __init__(self, image_arr):
@@ -126,11 +118,10 @@ class ColorsImage:
 
         layer_type = None
         for (n, l) in self.image_layers:
-            if (layer_type == None):
+            if (layer_type is None):
                 layer_type = l.get_layer_type()
                 if layer_type is None:
-                    s = str(len(l.body))
-                    raise Exception('Tried loading unknown byte size: ' + s)
+                    raise Exception('Tried loading unknown layer type!')
             else:
                 curr_layer_type = l.get_layer_type()
                 if layer_type != curr_layer_type:
@@ -140,6 +131,16 @@ class ColorsImage:
         # print file info
         for (e, f) in self.image_arr:
             print(f + ': ' + e.name)
+
+        # if layers exist, print header, byte len, and image type
+        if len(self.image_layers) > 0:
+            f, l = self.image_layers[0]
+            l_header = l.header
+            l_len = len(l.body)
+            l_type = l.get_layer_type()
+            print('Image header: ' + str(l.header))
+            print('Layer byte length: ' + str(l_len))
+            print('Image type: ' + l_type)
 
         # print image type
         if len(self.image_layers) > 0:
@@ -187,12 +188,12 @@ class ColorsImage:
             img_out.close()
 
     def render_thumbnail(self, out_path):
-        if self.image_thumbnail == None:
+        if self.image_thumbnail is None:
             return
         self.render_image_to_file([self.image_thumbnail], out_path)
 
     def render_reference(self, out_path):
-        if self.image_reference == None:
+        if self.image_reference is None:
             return
         self.render_image_to_file([self.image_reference], out_path)
 
@@ -297,6 +298,28 @@ elif sys.argv[2] == 'info':
     image_num = int(sys.argv[3])
     img = ColorsImage(fs.get_image_arr_by_number(image_num))
     img.print_image_info()
+elif sys.argv[2] == 'all_header':
+    # print all the images' header info
+    for (n, drw) in fs.get_all_image_numbers():
+        img = ColorsImage(fs.get_image_arr_by_number(n))
+        if len(img.image_layers) > 0:
+            f, l = img.image_layers[0]
+            l_header = l.header
+            l_len = len(l.body)
+            l_type = l.get_layer_type()
+
+            type_pad = (l_type + (' ' * 16))[0:16]
+            num_pad = (str(n) + (' ' * 3))[0:3]
+
+            img_width_pad = (('0' * 4) + str(l.width))[-4:]
+            img_height_pad = (('0' * 4) + str(l.height))[-4:]
+            img_bytes_pad = str(l.bpp)
+
+            full_str = num_pad + ': ' + type_pad
+            full_str += ' ' + img_width_pad + 'x' + img_height_pad
+            full_str += ' (' + img_bytes_pad + 'BPP)'
+            full_str += ' ' + str(l.header)
+            print(full_str)
 else:
     # take argument 2 as a number, and render that specific drawing
     image_num = int(sys.argv[2])
