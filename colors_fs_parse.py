@@ -20,6 +20,10 @@ def apply_pixel(c, l):
 def trim_null(s):
     return s[0:s.find(b'\x00')].decode('utf-8')
 
+# add zeroes to start of number to a given length, return string
+def lpad(n, l):
+    return ('0' * l + str(n))[-l:]
+
 # a single layer of a colors image
 class ColorsImageLayer:
     def __init__(self, file_path, file_name):
@@ -287,10 +291,11 @@ if len(sys.argv) == 2:
 elif sys.argv[2] == 'all':
     # render all
     for (n, drw) in fs.get_all_image_numbers():
+        print('Parsing image ' + str(n))
         img = ColorsImage(fs.get_image_arr_by_number(n))
-        img.render_thumbnail(str(n) + "_tn.ppm")
-        img.render_reference(str(n) + "_ref.ppm")
-        img.render_layers(str(n) + "_layers.ppm")
+        img.render_thumbnail(lpad(n, 3) + "_tn.ppm")
+        img.render_reference(lpad(n, 3) + "_ref.ppm")
+        img.render_layers(lpad(n, 3) + "_layers.ppm")
 elif sys.argv[2] == 'info':
     # get info for specific image
     if len(sys.argv) < 4:
@@ -324,6 +329,6 @@ else:
     # take argument 2 as a number, and render that specific drawing
     image_num = int(sys.argv[2])
     img = ColorsImage(fs.get_image_arr_by_number(image_num))
-    img.render_thumbnail(str(image_num) + "_tn.ppm")
-    img.render_reference(str(image_num) + "_ref.ppm")
-    img.render_layers(str(image_num) + "_layers.ppm")
+    img.render_thumbnail(lpad(image_num, 3) + "_tn.ppm")
+    img.render_reference(lpad(image_num, 3) + "_ref.ppm")
+    img.render_layers(lpad(image_num, 3) + "_layers.ppm")
