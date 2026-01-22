@@ -201,10 +201,20 @@ class ColorsImage:
             return
         self.render_image_to_file([self.image_reference], out_path)
 
-    def render_layers(self, out_path):
+    def render_layers(self, out_path, choose_layers):
         if len(self.image_layers) == 0:
             return
-        self.render_image_to_file([l for (n, l) in self.image_layers], out_path)
+        if choose_layers is None:
+            self.render_image_to_file([l for (n, l) in self.image_layers], out_path)
+        else:
+            layers_arr = []
+            for c in choose_layers:
+                for (n, l) in self.image_layers:
+                    if int(n[1]) == c:
+                        layers_arr.append(l)
+            if len(layers_arr) == 0:
+                return
+            self.render_image_to_file(layers_arr, out_path)
 
 class ColorsDRWFile:
     def __init__(self, file_path, header_only):
@@ -327,8 +337,12 @@ elif sys.argv[2] == 'all_header':
             print(full_str)
 else:
     # take argument 2 as a number, and render that specific drawing
+    # optional argument 3 is which layers to render
     image_num = int(sys.argv[2])
+    choose_layers = None
+    if len(sys.argv) > 3:
+        choose_layers = list(map(int, list(sys.argv[3])))
     img = ColorsImage(fs.get_image_arr_by_number(image_num))
     img.render_thumbnail(lpad(image_num, 3) + "_tn.ppm")
     img.render_reference(lpad(image_num, 3) + "_ref.ppm")
-    img.render_layers(lpad(image_num, 3) + "_layers.ppm")
+    img.render_layers(lpad(image_num, 3) + "_layers.ppm", choose_layers)
