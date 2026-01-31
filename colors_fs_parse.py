@@ -29,18 +29,13 @@ class ColorsImageLayer:
     def __init__(self, file_path, file_name):
         f = open(file_path, "rb")
         try:
-            if file_name == "thumbnail.raw":
-                f.read(0x4000)
+            # look for the WAR header at 0x1000-byte intervals
+            f.read(0x3000 + 0x10)
+            for i in range(0, 12):
+                f.read(0x1000 - 0x10)
                 self.header = f.read(0x10)
-            elif file_name == "reference.raw":
-                f.read(0x4000)
-                self.header = f.read(0x10)
-            else:
-                f.read(0x8000)
-                self.header = f.read(0x10)
-                if self.header[0:4] != " WAR".encode("utf-8"):
-                    f.read(0x2000 - 0x10)
-                    self.header = f.read(0x10)
+                if self.header[0:4] == " WAR".encode("utf-8"):
+                    break
 
             if self.header[0:4] != " WAR".encode("utf-8"):
                 raise Exception('Failed to find WAR header on image ' + file_name + '!')
@@ -313,6 +308,14 @@ elif sys.argv[2] == 'info':
     image_num = int(sys.argv[3])
     img = ColorsImage(fs.get_image_arr_by_number(image_num))
     img.print_image_info()
+elif sys.argv[2] == 'files':
+    # get files for specific image
+    if len(sys.argv) < 4:
+        raise Exception('When using info, provide an image number as another argument')
+    image_num = int(sys.argv[3])
+    files = fs.get_image_arr_by_number(image_num)
+    for (f, p) in files:
+        print(p + ': ' + f.name)
 elif sys.argv[2] == 'all_header':
     # print all the images' header info
     for (n, drw) in fs.get_all_image_numbers():
