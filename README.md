@@ -4,7 +4,7 @@ A parser for the Colors 3D file system, for the Nintendo 3DS. Use this to pull i
 
 ## Setup
 
-Before using this tool, you'll need a way to pull *decrypted* files from your 3DS SD card. I recommend [ninfs](https://github.com/ihaveamac/ninfs). Navigate to `Nintendo\ 3DS/<id0>/<id1>/extdata/00000000/00000811`, and copy out that folder. That is the Colors 3D save data, which looks like this:
+Before using this tool, you'll need a way to pull *decrypted* files from your 3DS SD card. I recommend [ninfs](https://github.com/ihaveamac/ninfs). Navigate to `Nintendo 3DS/<id0>/<id1>/extdata/00000000/00000811`, and copy out that folder. That is the Colors 3D save data, which looks like this:
 
 ```
 00000811/
@@ -41,7 +41,7 @@ To render a specific file index to a .ppm image file, specify that number:
 ./colors_fs_parse.py ./path/to/00000811 <idx>
 ```
 
-Setting <idx> to 6 would render "Sample Title 1" to an image.
+Setting idx to 6 would render "Sample Title 1" to an image.
 
 ## Additional Commands
 

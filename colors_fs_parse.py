@@ -281,7 +281,7 @@ if not os.path.isdir(path_811):
 # find 0/01 file
 path_0_01 = os.path.join(path_811, '00000000', '00000001')
 if not os.path.isfile(path_0_01):
-    raise Exception("Failed to find 0/01 file in 811 directory. Aborting.")
+    raise Exception("Failed to find 0/01 file in 00000811 directory. Aborting.")
 
 # parse the 0/01 file to find all the other files
 fs = ColorsFS(path_811, path_0_01)
