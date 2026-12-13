@@ -1,10 +1,10 @@
-# Colors 3D Filesystem Parser
+# Colors! 3D Filesystem Parser
 
-A parser for the Colors 3D file system, for the Nintendo 3DS. Use this to pull images from the filesystem, and combine their layers into a complete image.
+A parser for the Colors! 3D file system, for the Nintendo 3DS. Use this to pull images from the filesystem, and combine their layers into a complete image.
 
 ## Setup
 
-Before using this tool, you'll need a way to pull *decrypted* files from your 3DS SD card. I recommend [ninfs](https://github.com/ihaveamac/ninfs). Navigate to `Nintendo 3DS/<id0>/<id1>/extdata/00000000/00000811`, and copy out that folder. That is the Colors 3D save data, which looks like this:
+Before using this tool, you'll need a way to pull *decrypted* files from your 3DS SD card. I recommend [ninfs](https://github.com/ihaveamac/ninfs). Navigate to `Nintendo 3DS/<id0>/<id1>/extdata/00000000/00000811`, and copy out that folder. That is the Colors! 3D save data, which looks like this:
 
 ```
 00000811/
@@ -18,7 +18,7 @@ In the script, this is referred to as the "00000811" directory.
 
 ## Usage
 
-The first argument should always be a path to the 00000811 directory. Providing only that argument will list all files in the Colors 3D filesystem:
+The first argument should always be a path to the 00000811 directory. Providing only that argument will list all files in the Colors! 3D filesystem:
 
 ```sh
 ./colors_fs_parse.py ./path/to/00000811
