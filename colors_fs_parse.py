@@ -311,7 +311,7 @@ elif sys.argv[2] == 'info':
 elif sys.argv[2] == 'files':
     # get files for specific image
     if len(sys.argv) < 4:
-        raise Exception('When using info, provide an image number as another argument')
+        raise Exception('When using files, provide an image number as another argument')
     image_num = int(sys.argv[3])
     files = fs.get_image_arr_by_number(image_num)
     for (f, p) in files:
